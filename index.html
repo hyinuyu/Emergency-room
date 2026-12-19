@@ -164,6 +164,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;
 .foot{text-align:center;font-size:10px;color:var(--t3);font-family:var(--mono);margin-top:18px;line-height:1.8}
 .skel{color:var(--t3)!important}
 </style>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VTKJM3XJ8Y"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-VTKJM3XJ8Y');
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -288,7 +296,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;
   <a class="link arc" href="./arcade.html">
     <div class="link-l"><em>🕹️</em><div>
       <div class="link-t">미니게임 아케이드</div>
-      <div class="link-s">테트리스 · 2048 · 지뢰찾기 외 7종</div>
+      <div class="link-s">테트리스 · 2048 · 지뢰찾기 외 5종</div>
     </div></div>
     <span class="link-a">→</span>
   </a>
@@ -310,7 +318,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;
   <div class="info"><span class="info-k">📞 응급실</span><a class="info-v tel" href="tel:054-450-9700">054-450-9700</a></div>
   <div class="info"><span class="info-k">🔄 갱신</span><span class="info-v">1분마다 자동</span></div>
 
-  <div class="foot">공공데이터포털 응급의료정보 기반<br>v2026.09.06</div>
+  <div class="foot">공공데이터포털 응급의료정보 기반<br>v2026.12.19</div>
 </div>
 
 <script>
@@ -321,6 +329,7 @@ const URL_API='https://apis.data.go.kr/B552657/ErmctInfoInqireService/getEmrrmRl
 const SITE='https://hyinuyu.github.io/Emergency-room/';
 const CACHE='er:v1';
 const $=id=>document.getElementById(id);
+let lastAt=Date.now();
 
 /* 병원 매칭 */
 const WHO=[
@@ -376,6 +385,7 @@ async function load(manual){
     if(!data)throw new Error('no-hospital');
     try{localStorage.setItem(CACHE,JSON.stringify(data));}catch(e){}
     paint(data);
+    lastAt=Date.now();
     if(manual)toast('최신 정보로 갱신했어요 ✓','var(--green)');
   }catch(e){
     const old=cached();
@@ -395,7 +405,9 @@ function cached(){
     const raw=localStorage.getItem(CACHE);
     if(!raw)return null;
     const d=JSON.parse(raw);
-    return d&&d.h&&d.h.cha?d:null;
+    if(!d||!d.h||!d.h.cha)return null;
+    if(Date.now()-d.at>3*3600*1000)return null; // 3시간 넘은 정보는 안 보여줌
+    return d;
   }catch(e){ return null; }
 }
 
@@ -519,7 +531,6 @@ $('rf').onclick=()=>load(true);
 // 1분마다 · 화면 보일 때만
 setInterval(()=>{ if(!document.hidden)load(); },60000);
 // 앱 복귀 시 즉시 갱신
-let lastAt=Date.now();
 const revisit=()=>{ if(Date.now()-lastAt>20000){ lastAt=Date.now(); load(); } };
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden)revisit(); });
 window.addEventListener('online',revisit);

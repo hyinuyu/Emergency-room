@@ -1,6 +1,6 @@
 // 구미차병원 응급실 — 서비스워커
 // 정적 파일은 즉시 표시 + 백그라운드 갱신 / 실시간 데이터는 항상 네트워크
-const CACHE='er-shell-v5';
+const CACHE='er-shell-v6';
 const SHELL=['./','./index.html','./manifest.json'];
 
 // 서비스워커가 건드리지 않을 주소 (항상 최신이어야 하는 것들)
